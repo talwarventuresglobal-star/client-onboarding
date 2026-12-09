@@ -54,3 +54,12 @@ def test_unknown_lead_raises(tmp_path):
     tracker = OnboardingTracker(tmp_path / "test.sqlite3")
     with pytest.raises(KeyError):
         tracker.get_lead(42)
+
+
+def test_due_followup_is_returned(tmp_path):
+    tracker = OnboardingTracker(tmp_path / "test.sqlite3")
+    due_id = tracker.add_lead("Needs a call", next_follow_up="2026-12-09")
+    future_id = tracker.add_lead("Later call", next_follow_up="2026-12-20")
+    due = tracker.due_followups(as_of="2026-12-09")
+    assert [item["id"] for item in due] == [due_id]
+    assert future_id not in [item["id"] for item in due]
